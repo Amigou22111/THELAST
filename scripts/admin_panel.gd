@@ -4,6 +4,7 @@ var game_root: Node3D
 var player: CharacterBody3D
 var host: CharacterBody3D
 var panel: PanelContainer
+var open_button: Button
 var items_esp := false
 var enemy_esp := false
 var noclip_enabled := false
@@ -29,6 +30,16 @@ func _build_panel() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
+
+	open_button = Button.new()
+	open_button.text = "DEV"
+	open_button.position = Vector2(-104, 22)
+	open_button.size = Vector2(82, 44)
+	open_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	layer.add_child(open_button)
+	open_button.pressed.connect(func():
+		panel.visible = not panel.visible
+	)
 
 	panel = PanelContainer.new()
 	panel.position = Vector2(24, 72)
