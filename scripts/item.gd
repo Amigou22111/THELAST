@@ -30,8 +30,9 @@ func _ready() -> void:
 
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.8, 0.8, 0.8)
+	box.size = Vector3(0.9, 2.0, 0.9)
 	collision.shape = box
+	collision.position.y = 0.55
 	add_child(collision)
 
 	esp_label = Label3D.new()
