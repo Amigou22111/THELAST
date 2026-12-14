@@ -1,0 +1,50 @@
+extends Area3D
+
+var item_name := "Unknown item"
+var item_kind := "tool"
+var esp_label: Label3D
+
+func _ready() -> void:
+	item_name = str(get_meta("item_name", "Unknown item"))
+	item_kind = str(get_meta("item_kind", "tool"))
+	collision_layer = 2
+	collision_mask = 1
+
+	var mesh := MeshInstance3D.new()
+	var shape_mesh := BoxMesh.new()
+	shape_mesh.size = Vector3(0.42, 0.16, 0.22)
+	mesh.mesh = shape_mesh
+	var mat := StandardMaterial3D.new()
+	if item_kind == "key":
+		mat.albedo_color = Color(0.9, 0.68, 0.18)
+	elif item_kind == "flashlight":
+		mat.albedo_color = Color(0.18, 0.22, 0.25)
+	else:
+		mat.albedo_color = Color(0.42, 0.25, 0.14)
+	mat.metallic = 0.55
+	mesh.material_override = mat
+	add_child(mesh)
+
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.1, 1.0, 1.1)
+	collision.shape = box
+	add_child(collision)
+
+	esp_label = Label3D.new()
+	esp_label.text = item_name
+	esp_label.position.y = 0.8
+	esp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	esp_label.font_size = 32
+	esp_label.modulate = Color(0.35, 1.0, 0.7)
+	esp_label.visible = false
+	add_child(esp_label)
+
+func set_esp_enabled(value: bool) -> void:
+	esp_label.visible = value
+
+func collect(_collector: Node) -> void:
+	var game := get_tree().current_scene
+	if game and game.has_method("on_item_collected"):
+		game.on_item_collected(item_kind, item_name)
+	queue_free()
