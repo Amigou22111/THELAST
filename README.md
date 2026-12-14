@@ -25,6 +25,7 @@ An original first-person survival-horror prototype made with **Godot 4.4.1**, ta
 - On-screen movement pad
 - Drag the right side of the screen to look
 - USE, LIGHT, and DISTRACT buttons
+- UP/DOWN controls activate when FLY MODE or NOCLIP is enabled
 
 ## Run locally
 1. Install Godot 4.4.1 or newer.
