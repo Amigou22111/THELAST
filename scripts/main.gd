@@ -175,6 +175,8 @@ func on_item_collected(item_kind: String, item_name: String) -> void:
 		player.call("toggle_flashlight")
 		status_label.text = "FLASHLIGHT COLLECTED"
 	else:
+		if item_kind == "tool":
+			player.call("set_stun_tool_available", true)
 		status_label.text = item_name.to_upper() + " COLLECTED"
 	_update_objective()
 
