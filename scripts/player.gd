@@ -20,7 +20,6 @@ var touch_vertical_up := false
 var touch_vertical_down := false
 var vertical_buttons: Array[Button] = []
 var move_buttons: Dictionary = {}
-var move_touch_id := -1
 var interact_cooldown := 0.0
 
 func _ready() -> void:
@@ -229,6 +228,8 @@ func _use_noise_maker() -> void:
 	var enemy := get_tree().current_scene.get_node_or_null("THE_HOST")
 	if enemy:
 		var lure_position := global_position + -global_transform.basis.z * 7.0
+		lure_position.x = clampf(lure_position.x, -10.0, 10.0)
+		lure_position.z = clampf(lure_position.z, -10.0, 10.0)
 		enemy.call("investigate_noise", lure_position, 5.0)
 		noise_cooldown = 10.0
 
