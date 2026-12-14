@@ -5,6 +5,7 @@ var item_kind := "tool"
 var esp_label: Label3D
 
 func _ready() -> void:
+	add_to_group("collectible_items")
 	item_name = str(get_meta("item_name", "Unknown item"))
 	item_kind = str(get_meta("item_kind", "tool"))
 	collision_layer = 2
