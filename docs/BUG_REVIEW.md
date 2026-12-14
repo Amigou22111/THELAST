@@ -20,3 +20,6 @@
 - Test Android export after configuring SDK/JDK and export templates.
 - Replace primitive blockout geometry with final models, animations, sound, and proper enemy pathfinding.
 - Add additional escape routes, save/load, pause/settings, and a title screen in later builds.
+
+## Current revision validation
+The branch exists to run the automated Godot import and headless scene check against the latest gameplay and admin-panel changes.
