@@ -21,6 +21,8 @@ var touch_vertical_down := false
 var vertical_buttons: Array[Button] = []
 var move_buttons: Dictionary = {}
 var interact_cooldown := 0.0
+var bob_time := 0.0
+var camera_base_y := 1.55
 
 func _ready() -> void:
 	collision_layer = 1
@@ -34,7 +36,7 @@ func _ready() -> void:
 	add_child(capsule)
 
 	camera_pivot = Node3D.new()
-	camera_pivot.position.y = 1.55
+	camera_pivot.position.y = camera_base_y
 	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.current = true
@@ -93,11 +95,19 @@ func _physics_process(delta: float) -> void:
 	elif fly_mode:
 		velocity.y = 0.0
 
-	velocity.x = direction.x * WALK_SPEED * speed_multiplier
-	velocity.z = direction.z * WALK_SPEED * speed_multiplier
+	var sprinting := Input.is_key_pressed(KEY_SHIFT) and direction.length() > 0.1
+	var current_speed := WALK_SPEED * speed_multiplier * (1.45 if sprinting else 1.0)
+	velocity.x = direction.x * current_speed
+	velocity.z = direction.z * current_speed
 	if fly_mode:
 		velocity.y = vertical * WALK_SPEED * speed_multiplier
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.15 and is_on_floor():
+		bob_time += delta * (13.0 if sprinting else 9.0)
+		camera_pivot.position.y = lerpf(camera_pivot.position.y, camera_base_y + sin(bob_time) * (0.075 if sprinting else 0.045), delta * 10.0)
+	else:
+		camera_pivot.position.y = lerpf(camera_pivot.position.y, camera_base_y, delta * 8.0)
 
 	if Input.is_action_just_pressed("interact") and interact_cooldown <= 0.0:
 		_interact()
