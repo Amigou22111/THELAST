@@ -1,13 +1,14 @@
 extends CharacterBody3D
 
-@export var patrol_speed := 1.35
-@export var chase_speed := 2.65
-@export var detection_distance := 9.0
+@export var patrol_speed := 1.25
+@export var chase_speed := 2.45
+@export var detection_distance := 10.0
 var target: Node3D
 var chasing := false
 var patrol_origin := Vector3.ZERO
 var patrol_phase := 0.0
 var esp_label: Label3D
+var caught_cooldown := 0.0
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -43,28 +44,34 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
+	caught_cooldown = maxf(0.0, caught_cooldown - delta)
 	var distance := global_position.distance_to(target.global_position)
 	chasing = distance < detection_distance
 	var move_dir := Vector3.ZERO
 	if chasing:
-		move_dir = (target.global_position - global_position).normalized()
+		move_dir = target.global_position - global_position
+		move_dir.y = 0.0
+		move_dir = move_dir.normalized()
 	else:
-		patrol_phase += delta * 0.45
-		var patrol_target := patrol_origin + Vector3(sin(patrol_phase) * 3.0, 0, cos(patrol_phase * 0.7) * 2.0)
+		patrol_phase += delta * 0.35
+		var patrol_target := patrol_origin + Vector3(sin(patrol_phase) * 2.4, 0.0, cos(patrol_phase * 0.7) * 1.8)
 		move_dir = (patrol_target - global_position).normalized()
 
-	var speed := chase_speed if chasing else patrol_speed
-	velocity.x = move_dir.x * speed
-	velocity.z = move_dir.z * speed
+	velocity.x = move_dir.x * (chase_speed if chasing else patrol_speed)
+	velocity.z = move_dir.z * (chase_speed if chasing else patrol_speed)
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta
+	else:
+		velocity.y = 0.0
 	move_and_slide()
 	if move_dir.length() > 0.05:
-		look_at(global_position + Vector3(move_dir.x, 0, move_dir.z), Vector3.UP)
+		look_at(global_position + Vector3(move_dir.x, 0.0, move_dir.z), Vector3.UP)
 
-	if distance < 1.15 and not target.god_mode:
-		# Prototype fail state: return player to the starting area.
-		target.teleport_to(Vector3(0, 0.15, 9))
+	if distance < 1.2 and caught_cooldown <= 0.0 and not bool(target.get("god_mode")):
+		caught_cooldown = 2.5
+		var game := get_tree().current_scene
+		if game and game.has_method("player_caught"):
+			game.call("player_caught")
 
 func set_esp_enabled(value: bool) -> void:
 	esp_label.visible = value
