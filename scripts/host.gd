@@ -9,6 +9,7 @@ var patrol_origin := Vector3.ZERO
 var patrol_phase := 0.0
 var esp_label: Label3D
 var caught_cooldown := 0.0
+var stun_timer := 0.0
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -45,6 +46,10 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 	caught_cooldown = maxf(0.0, caught_cooldown - delta)
+	stun_timer = maxf(0.0, stun_timer - delta)
+	if stun_timer > 0.0:
+		velocity = Vector3.ZERO
+		return
 	var distance := global_position.distance_to(target.global_position)
 	chasing = distance < detection_distance
 	var move_dir := Vector3.ZERO
@@ -72,6 +77,10 @@ func _physics_process(delta: float) -> void:
 		var game := get_tree().current_scene
 		if game and game.has_method("player_caught"):
 			game.call("player_caught")
+
+func stun(seconds: float) -> void:
+	stun_timer = maxf(stun_timer, seconds)
+	chasing = false
 
 func set_esp_enabled(value: bool) -> void:
 	esp_label.visible = value
