@@ -12,6 +12,7 @@ var objective_label: Label
 var collected_key := false
 var collected_items: Array[String] = []
 var escaped := false
+var exit_door: Node3D
 
 func _ready() -> void:
 	_build_world()
@@ -119,6 +120,21 @@ func spawn_debug_item(pos: Vector3) -> void:
 	_make_item("Debug Pickup", pos, "debug")
 
 func _build_exit() -> void:
+	exit_door = Node3D.new()
+	exit_door.name = "ExitDoorVisual"
+	exit_door.position = Vector3(0, 0.0, 11.72)
+	var door_mesh := MeshInstance3D.new()
+	var door_box := BoxMesh.new()
+	door_box.size = Vector3(2.8, 3.2, 0.18)
+	door_mesh.mesh = door_box
+	var door_mat := StandardMaterial3D.new()
+	door_mat.albedo_color = Color(0.10, 0.075, 0.055)
+	door_mat.roughness = 0.78
+	door_mesh.material_override = door_mat
+	door_mesh.position = Vector3(0, 1.6, 0)
+	exit_door.add_child(door_mesh)
+	add_child(exit_door)
+
 	var exit_area := Area3D.new()
 	exit_area.name = "FrontExit"
 	exit_area.position = Vector3(0, 1, 11.45)
@@ -194,6 +210,16 @@ func _on_exit_body_entered(body: Node3D) -> void:
 		return
 	if collected_key:
 		escaped = true
+		if is_instance_valid(exit_door):
+			var door_tween := create_tween()
+			door_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			door_tween.tween_property(exit_door, "rotation:y", deg_to_rad(-92.0), 1.1)
+		var hud_tween := create_tween()
+		hud_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		status_label.modulate.a = 0.0
+		objective_label.modulate.a = 0.0
+		hud_tween.tween_property(status_label, "modulate:a", 1.0, 0.65)
+		hud_tween.parallel().tween_property(objective_label, "modulate:a", 1.0, 0.65)
 		status_label.text = "YOU ESCAPED"
 		objective_label.text = "PROTOTYPE 1 COMPLETE"
 		player.set_physics_process(false)
