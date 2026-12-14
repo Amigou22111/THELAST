@@ -24,7 +24,9 @@ func _ready() -> void:
 	var admin := ADMIN_SCRIPT.new()
 	add_child(admin)
 	admin.call("setup", self, player, host)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.set_physics_process(false)
+	host.set_physics_process(false)
+	_build_main_menu()
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
@@ -33,14 +35,14 @@ func _build_world() -> void:
 	env.background_color = Color(0.018, 0.021, 0.028)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.34, 0.31, 0.29)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 0.22
+	sun.light_energy = 0.42
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -52,6 +54,11 @@ func _build_world() -> void:
 	_box("East wall", Vector3(12, 2, 0), Vector3(0.4, 4, 24), Color(0.19, 0.16, 0.14))
 	_box("Ceiling", Vector3(0, 4.2, 0), Vector3(24, 0.4, 24), Color(0.11, 0.10, 0.095))
 
+	# Interior partitions create distinct rooms and a central passage.
+	_box("West hall divider", Vector3(-4.2, 1.8, -5.0), Vector3(0.22, 3.6, 10.0), Color(0.16, 0.14, 0.13))
+	_box("East hall divider", Vector3(4.2, 1.8, 4.0), Vector3(0.22, 3.6, 8.0), Color(0.16, 0.14, 0.13))
+	_box("Bedroom partition", Vector3(7.5, 1.8, -2.0), Vector3(9.0, 3.6, 0.22), Color(0.16, 0.14, 0.13))
+	_box("Kitchen partition", Vector3(-7.0, 1.8, 2.5), Vector3(8.0, 3.6, 0.22), Color(0.16, 0.14, 0.13))
 	# Furniture is placed near the perimeter so the enemy can navigate the test floor.
 	_box("Dining table", Vector3(-7.2, 0.65, -1.5), Vector3(2.4, 0.18, 1.4), Color(0.20, 0.12, 0.075), false)
 	_box("Side cabinet", Vector3(8.7, 0.9, -7.5), Vector3(1.0, 1.8, 2.2), Color(0.16, 0.105, 0.07), false)
@@ -61,8 +68,8 @@ func _build_world() -> void:
 		var lamp := OmniLight3D.new()
 		lamp.position = p
 		lamp.light_color = Color(1.0, 0.72, 0.48)
-		lamp.light_energy = 0.62
-		lamp.omni_range = 7.0
+		lamp.light_energy = 1.35
+		lamp.omni_range = 9.0
 		add_child(lamp)
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color, solid := true) -> StaticBody3D:
@@ -240,3 +247,100 @@ func player_caught() -> void:
 
 func restart_level() -> void:
 	get_tree().reload_current_scene()
+
+func _build_main_menu() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "MainMenuLayer"
+	layer.layer = 20
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.015, 0.02, 0.025, 0.94)
+	layer.add_child(shade)
+	var panel := VBoxContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-190, -190)
+	panel.size = Vector2(380, 380)
+	panel.add_theme_constant_override("separation", 18)
+	layer.add_child(panel)
+	var title := Label.new()
+	title.text = "THELAST"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 42)
+	panel.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "DON'T LET HIM FIND YOU"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(subtitle)
+	var play := Button.new()
+	play.text = "ИГРАТЬ"
+	play.custom_minimum_size = Vector2(0, 58)
+	panel.add_child(play)
+	play.pressed.connect(func():
+		layer.queue_free()
+		player.set_physics_process(true)
+		host.set_physics_process(true)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	)
+	var settings := Button.new()
+	settings.text = "НАСТРОЙКИ"
+	settings.custom_minimum_size = Vector2(0, 52)
+	panel.add_child(settings)
+	settings.pressed.connect(open_settings)
+	var exit := Button.new()
+	exit.text = "ВЫХОД"
+	exit.custom_minimum_size = Vector2(0, 48)
+	panel.add_child(exit)
+	exit.pressed.connect(func(): get_tree().quit())
+
+func open_settings() -> void:
+	if get_node_or_null("SettingsLayer"):
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "SettingsLayer"
+	layer.layer = 30
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.01, 0.015, 0.02, 0.9)
+	layer.add_child(shade)
+	var panel := VBoxContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-210, -160)
+	panel.size = Vector2(420, 320)
+	panel.add_theme_constant_override("separation", 14)
+	layer.add_child(panel)
+	var title := Label.new()
+	title.text = "НАСТРОЙКИ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	panel.add_child(title)
+	var sens_label := Label.new()
+	sens_label.text = "Чувствительность камеры"
+	panel.add_child(sens_label)
+	var sens := HSlider.new()
+	sens.min_value = 0.001
+	sens.max_value = 0.006
+	sens.step = 0.0001
+	sens.value = player.get("look_sensitivity")
+	panel.add_child(sens)
+	sens.value_changed.connect(func(value): player.call("set_look_sensitivity", value))
+	var bright_label := Label.new()
+	bright_label.text = "Яркость"
+	panel.add_child(bright_label)
+	var bright := HSlider.new()
+	bright.min_value = 0.4
+	bright.max_value = 2.0
+	bright.step = 0.05
+	bright.value = 1.0
+	panel.add_child(bright)
+	bright.value_changed.connect(func(value):
+		var env_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
+		if env_node and env_node.environment:
+			env_node.environment.ambient_light_energy = 0.85 * value
+	)
+	var close := Button.new()
+	close.text = "ГОТОВО"
+	close.custom_minimum_size = Vector2(0, 48)
+	panel.add_child(close)
+	close.pressed.connect(func(): layer.queue_free())
