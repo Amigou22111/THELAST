@@ -16,6 +16,9 @@ var fly_mode := false
 var god_mode := false
 var speed_multiplier := 1.0
 var touch_move := Vector2.ZERO
+var touch_vertical_up := false
+var touch_vertical_down := false
+var vertical_buttons: Array[Button] = []
 var move_buttons: Dictionary = {}
 var move_touch_id := -1
 var interact_cooldown := 0.0
@@ -76,8 +79,11 @@ func _physics_process(delta: float) -> void:
 	input_dir = input_dir.normalized()
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
+	var vertical := float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))
+	vertical += float(touch_vertical_up) - float(touch_vertical_down)
+	vertical = clampf(vertical, -1.0, 1.0)
+
 	if noclip:
-		var vertical := float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))
 		var fly_direction := direction + Vector3.UP * vertical
 		global_position += fly_direction.normalized() * NOCLIP_SPEED * speed_multiplier * delta
 		velocity = Vector3.ZERO
@@ -91,7 +97,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = direction.x * WALK_SPEED * speed_multiplier
 	velocity.z = direction.z * WALK_SPEED * speed_multiplier
 	if fly_mode:
-		velocity.y = (float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))) * WALK_SPEED * speed_multiplier
+		velocity.y = vertical * WALK_SPEED * speed_multiplier
 	move_and_slide()
 
 	if Input.is_action_just_pressed("interact") and interact_cooldown <= 0.0:
@@ -158,6 +164,30 @@ func _build_touch_hud() -> void:
 	distract_btn.pressed.connect(_use_noise_maker)
 	set_meta("noise_button_path", get_path_to(distract_btn))
 
+	var up_btn := Button.new()
+	up_btn.text = "UP"
+	up_btn.position = Vector2(220, get_viewport().get_visible_rect().size.y - 150)
+	up_btn.size = Vector2(58, 58)
+	up_btn.disabled = true
+	up_btn.focus_mode = Control.FOCUS_NONE
+	root.add_child(up_btn)
+	up_btn.button_down.connect(func(): touch_vertical_up = true)
+	up_btn.button_up.connect(func(): touch_vertical_up = false)
+	up_btn.mouse_exited.connect(func(): touch_vertical_up = false)
+	vertical_buttons.append(up_btn)
+
+	var down_btn := Button.new()
+	down_btn.text = "DOWN"
+	down_btn.position = Vector2(220, get_viewport().get_visible_rect().size.y - 84)
+	down_btn.size = Vector2(58, 58)
+	down_btn.disabled = true
+	down_btn.focus_mode = Control.FOCUS_NONE
+	root.add_child(down_btn)
+	down_btn.button_down.connect(func(): touch_vertical_down = true)
+	down_btn.button_up.connect(func(): touch_vertical_down = false)
+	down_btn.mouse_exited.connect(func(): touch_vertical_down = false)
+	vertical_buttons.append(down_btn)
+
 func _set_move_button(button: Button, direction: Vector2) -> void:
 	move_buttons[button.get_instance_id()] = direction
 
@@ -215,10 +245,19 @@ func toggle_flashlight() -> void:
 
 func set_noclip(value: bool) -> void:
 	noclip = value
+	_update_vertical_controls()
 	var capsule := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if capsule:
 		capsule.disabled = value
 	velocity = Vector3.ZERO
+
+func set_fly_mode(value: bool) -> void:
+	fly_mode = value
+	_update_vertical_controls()
+
+func _update_vertical_controls() -> void:
+	for button in vertical_buttons:
+		button.disabled = not (noclip or fly_mode)
 
 func teleport_to(pos: Vector3) -> void:
 	global_position = pos
