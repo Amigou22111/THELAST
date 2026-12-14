@@ -104,7 +104,7 @@ func _spawn_host() -> void:
 func _spawn_items() -> void:
 	_make_item("Front Door Key", Vector3(-8, 0.25, 7), "key")
 	_make_item("Flashlight", Vector3(8, 0.25, 7), "flashlight")
-	_make_item("Old Hammer", Vector3(-8, 0.25, -7), "tool")
+	_make_item("Noisemaker", Vector3(-8, 0.25, -7), "noise")
 
 func _make_item(item_name: String, pos: Vector3, kind: String) -> void:
 	var item := Area3D.new()
@@ -175,8 +175,8 @@ func on_item_collected(item_kind: String, item_name: String) -> void:
 		player.call("toggle_flashlight")
 		status_label.text = "FLASHLIGHT COLLECTED"
 	else:
-		if item_kind == "tool":
-			player.call("set_stun_tool_available", true)
+		if item_kind == "noise":
+			player.call("set_noise_maker_available", true)
 		status_label.text = item_name.to_upper() + " COLLECTED"
 	_update_objective()
 
