@@ -115,6 +115,9 @@ func _make_item(item_name: String, pos: Vector3, kind: String) -> void:
 	item.set_meta("item_kind", kind)
 	add_child(item)
 
+func spawn_debug_item(pos: Vector3) -> void:
+	_make_item("Debug Pickup", pos, "debug")
+
 func _build_exit() -> void:
 	var exit_area := Area3D.new()
 	exit_area.name = "FrontExit"
