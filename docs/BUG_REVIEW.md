@@ -9,10 +9,11 @@
 6. Enemy pursuit was blocked by internal test partitions. The first map is now an open blockout until navigation/pathfinding is implemented.
 7. Noclip now disables and restores the player's collision shape.
 8. The admin panel now has a mobile DEV toggle, scrollable content, and working callbacks.
-9. Item ESP uses a dedicated group; enemy and item labels render through walls.
-10. The defensive item is a noisemaker distraction; the prototype avoids combat mechanics.
-11. Added key-only ESP separately from all-item ESP, plus test-item spawning, enemy freeze, and speed presets.
-12. Added a project icon and Godot cache/build ignore rules.
+9. Added mobile vertical movement controls for fly/noclip and clamped noisemaker lure positions to the house bounds.
+10. Item ESP uses a dedicated group; enemy and item labels render through walls.
+11. The defensive item is a noisemaker distraction; the prototype avoids combat mechanics.
+12. Added key-only ESP separately from all-item ESP, plus test-item spawning, enemy freeze, and speed presets.
+13. Added a project icon and Godot cache/build ignore rules.
 
 ## Still needs runtime/device verification
 - Re-run the latest scripts through the GitHub Actions workflow. The currently visible successful run belongs to the initial workflow commit, before the latest gameplay fixes.
