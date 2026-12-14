@@ -8,6 +8,8 @@ var chasing := false
 var patrol_origin := Vector3.ZERO
 var patrol_phase := 0.0
 var esp_label: Label3D
+var visual_body: MeshInstance3D
+var anim_time := 0.0
 var caught_cooldown := 0.0
 var investigate_timer := 0.0
 var investigate_position := Vector3.ZERO
@@ -15,17 +17,17 @@ var ai_enabled := true
 
 func _ready() -> void:
 	patrol_origin = global_position
-	var body_mesh := MeshInstance3D.new()
+	visual_body = MeshInstance3D.new()
 	var capsule_mesh := CapsuleMesh.new()
 	capsule_mesh.radius = 0.42
 	capsule_mesh.height = 1.85
-	body_mesh.mesh = capsule_mesh
+	visual_body.mesh = capsule_mesh
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.12, 0.105, 0.105)
 	mat.roughness = 0.95
-	body_mesh.material_override = mat
-	body_mesh.position.y = 0.95
-	add_child(body_mesh)
+	visual_body.material_override = mat
+	visual_body.position.y = 0.95
+	add_child(visual_body)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -51,6 +53,7 @@ func _physics_process(delta: float) -> void:
 	if not ai_enabled:
 		velocity = Vector3.ZERO
 		return
+	anim_time += delta
 	caught_cooldown = maxf(0.0, caught_cooldown - delta)
 	investigate_timer = maxf(0.0, investigate_timer - delta)
 	var distance := global_position.distance_to(target.global_position)
@@ -76,6 +79,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.12
+	if is_instance_valid(visual_body):
+		visual_body.position.y = 0.95 + (sin(anim_time * (10.0 if chasing else 6.5)) * 0.055 if moving else 0.0)
+		visual_body.rotation.z = (sin(anim_time * 5.0) * 0.035 if moving else 0.0)
 	if move_dir.length() > 0.05:
 		look_at(global_position + Vector3(move_dir.x, 0.0, move_dir.z), Vector3.UP)
 
