@@ -296,6 +296,10 @@ func _build_main_menu() -> void:
 func open_settings() -> void:
 	if get_node_or_null("SettingsLayer"):
 		return
+	var player_was_running := player.is_physics_processing()
+	var host_was_running := host.is_physics_processing()
+	player.set_physics_process(false)
+	host.set_physics_process(false)
 	var layer := CanvasLayer.new()
 	layer.name = "SettingsLayer"
 	layer.layer = 30
@@ -343,4 +347,8 @@ func open_settings() -> void:
 	close.text = "ГОТОВО"
 	close.custom_minimum_size = Vector2(0, 48)
 	panel.add_child(close)
-	close.pressed.connect(func(): layer.queue_free())
+	close.pressed.connect(func():
+		layer.queue_free()
+		player.set_physics_process(player_was_running)
+		host.set_physics_process(host_was_running)
+	)
