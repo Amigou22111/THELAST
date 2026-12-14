@@ -105,9 +105,9 @@ func _build_touch_hud() -> void:
 	hud_layer.add_child(root)
 
 	var labels := [
-		["W", Vector2(92, -164), Vector2(58, 58), Vector2(0, 1)],
+		["W", Vector2(92, -164), Vector2(58, 58), Vector2(0, -1)],
 		["A", Vector2(28, -98), Vector2(58, 58), Vector2(-1, 0)],
-		["S", Vector2(92, -98), Vector2(58, 58), Vector2(0, -1)],
+		["S", Vector2(92, -98), Vector2(58, 58), Vector2(0, 1)],
 		["D", Vector2(156, -98), Vector2(58, 58), Vector2(1, 0)]
 	]
 	for entry in labels:
