@@ -74,11 +74,17 @@ func _build_panel() -> void:
 	hint.add_theme_color_override("font_color", Color(0.55, 0.65, 0.7))
 	list.add_child(hint)
 
-	_add_toggle(list, "ESP — ITEMS", _set_items_esp)
+	_add_toggle(list, "ESP — ALL ITEMS", _set_items_esp)
+	_add_toggle(list, "ESP — KEYS ONLY", _set_keys_esp)
 	_add_toggle(list, "ESP — THE HOST", _set_enemy_esp)
 	_add_toggle(list, "NOCLIP", _set_noclip)
 	_add_toggle(list, "FLY MODE", _set_fly)
 	_add_toggle(list, "GOD MODE", _set_god)
+	_add_toggle(list, "FREEZE THE HOST", _set_enemy_frozen)
+	_add_button(list, "SPEED x1", func(): _set_speed(1.0))
+	_add_button(list, "SPEED x1.5", func(): _set_speed(1.5))
+	_add_button(list, "SPEED x2.5", func(): _set_speed(2.5))
+	_add_button(list, "SPAWN TEST PICKUP", _spawn_test_item)
 	_add_button(list, "TELEPORT TO EXIT", _teleport_exit)
 	_add_button(list, "TELEPORT TO THE HOST", _teleport_host)
 	_add_button(list, "RESTART LEVEL", _restart)
@@ -110,10 +116,26 @@ func _set_items_esp(value: bool) -> void:
 		if item.has_method("set_esp_enabled"):
 			item.call("set_esp_enabled", value)
 
+func _set_keys_esp(value: bool) -> void:
+	for item in get_tree().get_nodes_in_group("collectible_items"):
+		if item.has_method("set_key_esp_enabled"):
+			item.call("set_key_esp_enabled", value)
+
 func _set_enemy_esp(value: bool) -> void:
 	enemy_esp = value
 	if is_instance_valid(host):
 		host.call("set_esp_enabled", value)
+
+func _set_enemy_frozen(value: bool) -> void:
+	if is_instance_valid(host):
+		host.call("set_ai_enabled", not value)
+
+func _set_speed(value: float) -> void:
+	player.call("set_speed_multiplier", value)
+
+func _spawn_test_item() -> void:
+	var spawn_position: Vector3 = player.global_position + -player.global_transform.basis.z * 2.0
+	game_root.call("spawn_debug_item", spawn_position)
 
 func _set_noclip(value: bool) -> void:
 	player.call("set_noclip", value)
