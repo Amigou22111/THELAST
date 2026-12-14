@@ -57,7 +57,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_view(event.relative)
 	elif event is InputEventScreenDrag:
-		if event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
+		# Camera look is restricted to the right half so joystick drags never rotate the view.
+		if event.position.x > get_viewport().get_visible_rect().size.x * 0.5:
 			_rotate_view(event.relative)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -368,9 +369,10 @@ func _add_game_button(root: Control, label: String, offset: Vector2, button_size
 	return button
 
 func _input(event: InputEvent) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var joystick_center := Vector2(110.0, viewport_size.y - 108.0)
 	if event is InputEventScreenTouch:
-		var size := get_viewport().get_visible_rect().size
-		if event.pressed and event.position.x < size.x * 0.42 and event.position.y > size.y * 0.55:
+		if event.pressed and event.position.distance_to(joystick_center) <= 92.0 and not joystick_active:
 			joystick_active = true
 			joystick_touch_index = event.index
 			_update_joystick(event.position)
