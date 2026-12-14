@@ -22,7 +22,7 @@ func _ready() -> void:
 	_build_hud()
 	var admin := ADMIN_SCRIPT.new()
 	add_child(admin)
-	admin.setup(self, player, host)
+	admin.call("setup", self, player, host)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _build_world() -> void:
