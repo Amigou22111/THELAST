@@ -51,7 +51,7 @@ func _ready() -> void:
 	flashlight_node.spot_angle = 34.0
 	flashlight_node.visible = false
 	camera.add_child(flashlight_node)
-	_build_touch_hud()
+	_build_touch_hud_v2()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -281,3 +281,126 @@ func set_god_mode(value: bool) -> void:
 
 func set_speed_multiplier(value: float) -> void:
 	speed_multiplier = clampf(value, 0.5, 3.0)
+
+func _build_touch_hud_v2() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var base := Panel.new()
+	base.position = Vector2(28, -190)
+	base.size = Vector2(164, 164)
+	base.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = Color(0.08, 0.10, 0.12, 0.48)
+	bs.border_color = Color(0.8, 0.88, 0.9, 0.8)
+	bs.set_border_width_all(2)
+	bs.corner_radius_top_left = 82
+	bs.corner_radius_top_right = 82
+	bs.corner_radius_bottom_left = 82
+	bs.corner_radius_bottom_right = 82
+	base.add_theme_stylebox_override("panel", bs)
+	root.add_child(base)
+	var knob := Panel.new()
+	knob.name = "Knob"
+	knob.position = Vector2(52, 52)
+	knob.size = Vector2(60, 60)
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ks := StyleBoxFlat.new()
+	ks.bg_color = Color(0.76, 0.84, 0.86, 0.9)
+	ks.corner_radius_top_left = 30
+	ks.corner_radius_top_right = 30
+	ks.corner_radius_bottom_left = 30
+	ks.corner_radius_bottom_right = 30
+	knob.add_theme_stylebox_override("panel", ks)
+	base.add_child(knob)
+	set_meta("joystick_knob", knob.get_path())
+	_add_game_button(root, "USE", Vector2(-116, -82), Vector2(96, 58), _interact)
+	_add_game_button(root, "LIGHT", Vector2(-116, -148), Vector2(96, 54), toggle_flashlight)
+	var noise := _add_game_button(root, "NOISE", Vector2(-116, -210), Vector2(96, 52), _use_noise_maker)
+	noise.disabled = true
+	set_meta("noise_button_path", get_path_to(noise))
+	var pause := Button.new()
+	pause.text = "Ⅱ"
+	pause.size = Vector2(52, 46)
+	pause.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pause.position = Vector2(-68, 16)
+	pause.focus_mode = Control.FOCUS_NONE
+	root.add_child(pause)
+	pause.pressed.connect(_open_pause_menu)
+	var up := _add_game_button(root, "UP", Vector2(0, -150), Vector2(58, 52), func(): touch_vertical_up = true)
+	up.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	up.position = Vector2(205, -150)
+	up.disabled = true
+	up.button_up.connect(func(): touch_vertical_up = false)
+	vertical_buttons.append(up)
+	var down := _add_game_button(root, "DOWN", Vector2(0, -88), Vector2(58, 52), func(): touch_vertical_down = true)
+	down.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	down.position = Vector2(205, -88)
+	down.disabled = true
+	down.button_up.connect(func(): touch_vertical_down = false)
+	vertical_buttons.append(down)
+
+func _add_game_button(root: Control, label: String, offset: Vector2, button_size: Vector2, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.size = button_size
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.position = offset
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 15)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.09, 0.11, 0.78)
+	style.border_color = Color(0.76, 0.84, 0.86, 0.8)
+	style.set_border_width_all(1)
+	style.corner_radius_top_left = 13
+	style.corner_radius_top_right = 13
+	style.corner_radius_bottom_left = 13
+	style.corner_radius_bottom_right = 13
+	button.add_theme_stylebox_override("normal", style)
+	button.add_theme_stylebox_override("hover", style)
+	button.add_theme_stylebox_override("pressed", style)
+	button.add_theme_stylebox_override("disabled", style)
+	root.add_child(button)
+	button.pressed.connect(action)
+	return button
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var size := get_viewport().get_visible_rect().size
+		if event.pressed and event.position.x < size.x * 0.42 and event.position.y > size.y * 0.55:
+			joystick_active = true
+			joystick_touch_index = event.index
+			_update_joystick(event.position)
+		elif not event.pressed and event.index == joystick_touch_index:
+			joystick_active = false
+			joystick_touch_index = -1
+			touch_move = Vector2.ZERO
+			_reset_joystick_knob()
+	elif event is InputEventScreenDrag and event.index == joystick_touch_index:
+		_update_joystick(event.position)
+
+func _update_joystick(screen_position: Vector2) -> void:
+	var size := get_viewport().get_visible_rect().size
+	var center := Vector2(110, size.y - 108)
+	touch_move = (screen_position - center).limit_length(62.0) / 62.0
+	var knob := get_node_or_null(get_meta("joystick_knob", NodePath())) as Control
+	if knob:
+		knob.position = Vector2(52, 52) + touch_move * 34.0
+
+func _reset_joystick_knob() -> void:
+	var knob := get_node_or_null(get_meta("joystick_knob", NodePath())) as Control
+	if knob:
+		knob.position = Vector2(52, 52)
+
+func set_look_sensitivity(value: float) -> void:
+	look_sensitivity = clampf(value, 0.001, 0.006)
+
+func _open_pause_menu() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.has_method("open_settings"):
+		scene.call("open_settings")
