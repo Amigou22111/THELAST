@@ -20,6 +20,8 @@ var touch_vertical_up := false
 var touch_vertical_down := false
 var vertical_buttons: Array[Button] = []
 var move_buttons: Dictionary = {}
+var joystick_active := false
+var joystick_touch_index := -1
 var interact_cooldown := 0.0
 var bob_time := 0.0
 var camera_base_y := 1.55
@@ -65,7 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _rotate_view(delta: Vector2) -> void:
 	rotate_y(-delta.x * LOOK_SENSITIVITY)
-	camera_pivot.rotate_x(-delta.y * LOOK_SENSITIVITY)
+	camera_pivot.rotate_x(-delta.y * look_sensitivity)
 	camera_pivot.rotation.x = clampf(camera_pivot.rotation.x, deg_to_rad(-82.0), deg_to_rad(82.0))
 
 func _physics_process(delta: float) -> void:
