@@ -11,6 +11,7 @@ var esp_label: Label3D
 var caught_cooldown := 0.0
 var investigate_timer := 0.0
 var investigate_position := Vector3.ZERO
+var ai_enabled := true
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -47,6 +48,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
+	if not ai_enabled:
+		velocity = Vector3.ZERO
+		return
 	caught_cooldown = maxf(0.0, caught_cooldown - delta)
 	investigate_timer = maxf(0.0, investigate_timer - delta)
 	var distance := global_position.distance_to(target.global_position)
@@ -80,6 +84,11 @@ func _physics_process(delta: float) -> void:
 		var game := get_tree().current_scene
 		if game and game.has_method("player_caught"):
 			game.call("player_caught")
+
+func set_ai_enabled(value: bool) -> void:
+	ai_enabled = value
+	if not value:
+		velocity = Vector3.ZERO
 
 func investigate_noise(position: Vector3, seconds: float) -> void:
 	investigate_position = position
