@@ -14,6 +14,7 @@ An original first-person survival-horror prototype made with **Godot 4.4.1**, ta
 ## Controls
 ### Desktop
 - WASD: move
+- Shift: sprint
 - Mouse: look
 - E: interact / collect
 - F: flashlight (after collecting it)
@@ -45,7 +46,8 @@ GitHub Actions runs a headless project import and scene startup check on pushes 
 - The house and enemy are temporary blockout geometry, not final art.
 - Enemy navigation is intentionally simple; the current map is kept open to avoid pathfinding dead ends.
 - Only the front-door escape route is implemented.
-- No save system, final sound design, full animations, or polished title screen yet.
+- Basic procedural animations are implemented for the player camera, enemy movement, collectibles, and the escape door.
+- Still missing: title/menu flow, final sound design, expanded mansion art, robust enemy pathfinding, save system, and Android export/device validation.
 - Android touch layout and performance still need real-device testing.
 
 ## Developer panel
