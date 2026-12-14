@@ -9,6 +9,8 @@ var camera: Camera3D
 var flashlight_node: SpotLight3D
 var flashlight_available := false
 var flashlight_on := false
+var stun_tool_available := false
+var stun_cooldown := 0.0
 var noclip := false
 var fly_mode := false
 var god_mode := false
@@ -63,6 +65,7 @@ func _rotate_view(delta: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	interact_cooldown = maxf(0.0, interact_cooldown - delta)
+	stun_cooldown = maxf(0.0, stun_cooldown - delta)
 	var input_dir := Vector2(
 		float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left")),
 		float(Input.is_action_pressed("move_back")) - float(Input.is_action_pressed("move_forward"))
@@ -94,6 +97,8 @@ func _physics_process(delta: float) -> void:
 		_interact()
 	if Input.is_action_just_pressed("flashlight"):
 		toggle_flashlight()
+	if Input.is_key_pressed(KEY_Q) and stun_cooldown <= 0.0:
+		_use_stun_tool()
 
 func _build_touch_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -141,6 +146,17 @@ func _build_touch_hud() -> void:
 	root.add_child(light_btn)
 	light_btn.pressed.connect(toggle_flashlight)
 
+	var stun_btn := Button.new()
+	stun_btn.text = "STUN"
+	stun_btn.size = Vector2(100, 52)
+	stun_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	stun_btn.position = Vector2(-116, -208)
+	stun_btn.focus_mode = Control.FOCUS_NONE
+	stun_btn.disabled = true
+	root.add_child(stun_btn)
+	stun_btn.pressed.connect(_use_stun_tool)
+	set_meta("stun_button_path", get_path_to(stun_btn))
+
 func _set_move_button(button: Button, direction: Vector2) -> void:
 	move_buttons[button.get_instance_id()] = direction
 
@@ -168,6 +184,21 @@ func _interact() -> void:
 		var collider: Object = hit.get("collider")
 		if collider and collider.has_method("collect"):
 			collider.call("collect", self)
+
+func set_stun_tool_available(value: bool) -> void:
+	stun_tool_available = value
+	var button_path: NodePath = get_meta("stun_button_path", NodePath())
+	var button := get_node_or_null(button_path) as Button
+	if button:
+		button.disabled = not value
+
+func _use_stun_tool() -> void:
+	if not stun_tool_available or stun_cooldown > 0.0:
+		return
+	var enemy := get_tree().current_scene.get_node_or_null("THE_HOST")
+	if enemy and global_position.distance_to(enemy.global_position) <= 2.8:
+		enemy.call("stun", 4.0)
+		stun_cooldown = 12.0
 
 func set_flashlight_available(value: bool) -> void:
 	flashlight_available = value
