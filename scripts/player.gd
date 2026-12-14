@@ -146,16 +146,16 @@ func _build_touch_hud() -> void:
 	root.add_child(light_btn)
 	light_btn.pressed.connect(toggle_flashlight)
 
-	var stun_btn := Button.new()
-	stun_btn.text = "DISTRACT"
-	stun_btn.size = Vector2(100, 52)
-	stun_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	stun_btn.position = Vector2(-116, -208)
-	stun_btn.focus_mode = Control.FOCUS_NONE
-	stun_btn.disabled = true
-	root.add_child(stun_btn)
-	stun_btn.pressed.connect(_use_noise_maker)
-	set_meta("noise_button_path", get_path_to(stun_btn))
+	var distract_btn := Button.new()
+	distract_btn.text = "DISTRACT"
+	distract_btn.size = Vector2(100, 52)
+	distract_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	distract_btn.position = Vector2(-116, -208)
+	distract_btn.focus_mode = Control.FOCUS_NONE
+	distract_btn.disabled = true
+	root.add_child(distract_btn)
+	distract_btn.pressed.connect(_use_noise_maker)
+	set_meta("noise_button_path", get_path_to(distract_btn))
 
 func _set_move_button(button: Button, direction: Vector2) -> void:
 	move_buttons[button.get_instance_id()] = direction
