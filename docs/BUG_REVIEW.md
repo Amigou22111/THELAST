@@ -24,3 +24,5 @@
 
 ## Current revision validation
 The branch exists to run the automated Godot import and headless scene check against the latest gameplay and admin-panel changes.
+
+Latest CI pass requested after adding touch UP/DOWN controls and bounding the distraction target.
