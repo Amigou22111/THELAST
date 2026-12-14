@@ -206,10 +206,8 @@ func _clear_move_button(button: Button) -> void:
 	move_buttons.erase(button.get_instance_id())
 
 func _process(_delta: float) -> void:
-	touch_move = Vector2.ZERO
-	for direction in move_buttons.values():
-		touch_move += direction
-	touch_move = touch_move.limit_length(1.0)
+	# touch_move is driven by the analog joystick; do not overwrite it here.
+	pass
 
 func _interact() -> void:
 	if interact_cooldown > 0.0:
