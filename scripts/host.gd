@@ -9,7 +9,8 @@ var patrol_origin := Vector3.ZERO
 var patrol_phase := 0.0
 var esp_label: Label3D
 var caught_cooldown := 0.0
-var stun_timer := 0.0
+var investigate_timer := 0.0
+var investigate_position := Vector3.ZERO
 
 func _ready() -> void:
 	patrol_origin = global_position
@@ -46,14 +47,15 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 	caught_cooldown = maxf(0.0, caught_cooldown - delta)
-	stun_timer = maxf(0.0, stun_timer - delta)
-	if stun_timer > 0.0:
-		velocity = Vector3.ZERO
-		return
+	investigate_timer = maxf(0.0, investigate_timer - delta)
 	var distance := global_position.distance_to(target.global_position)
 	chasing = distance < detection_distance
 	var move_dir := Vector3.ZERO
-	if chasing:
+	if investigate_timer > 0.0:
+		move_dir = investigate_position - global_position
+		move_dir.y = 0.0
+		move_dir = move_dir.normalized()
+	elif chasing:
 		move_dir = target.global_position - global_position
 		move_dir.y = 0.0
 		move_dir = move_dir.normalized()
@@ -78,8 +80,9 @@ func _physics_process(delta: float) -> void:
 		if game and game.has_method("player_caught"):
 			game.call("player_caught")
 
-func stun(seconds: float) -> void:
-	stun_timer = maxf(stun_timer, seconds)
+func investigate_noise(position: Vector3, seconds: float) -> void:
+	investigate_position = position
+	investigate_timer = maxf(investigate_timer, seconds)
 	chasing = false
 
 func set_esp_enabled(value: bool) -> void:
