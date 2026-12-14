@@ -39,6 +39,7 @@ func _ready() -> void:
 	esp_label.text = item_name
 	esp_label.position.y = 0.8
 	esp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	esp_label.no_depth_test = true
 	esp_label.font_size = 32
 	esp_label.modulate = Color(0.35, 1.0, 0.7)
 	esp_label.visible = false
