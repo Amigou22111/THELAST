@@ -8,7 +8,7 @@ An original first-person survival-horror prototype made with **Godot 4.4.1**, ta
 - Collectible front-door key, flashlight, and noisemaker.
 - Main objective: find the key and escape through the front door.
 - Noisemaker distracts the enemy temporarily; it is a non-combat escape tool.
-- Local developer panel: item ESP, enemy ESP, noclip, fly, god mode, teleport, restart.
+- Local developer panel: ESP for all items or keys only, enemy ESP, noclip, fly, god mode, enemy freeze, speed presets, test-item spawning, teleport, restart.
 - Keyboard/mouse and on-screen touch controls.
 
 ## Controls
