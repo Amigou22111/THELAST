@@ -14,6 +14,7 @@ var noise_cooldown := 0.0
 var noclip := false
 var fly_mode := false
 var god_mode := false
+var speed_multiplier := 1.0
 var touch_move := Vector2.ZERO
 var move_buttons: Dictionary = {}
 var move_touch_id := -1
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if noclip:
 		var vertical := float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))
 		var fly_direction := direction + Vector3.UP * vertical
-		global_position += fly_direction.normalized() * NOCLIP_SPEED * delta
+		global_position += fly_direction.normalized() * NOCLIP_SPEED * speed_multiplier * delta
 		velocity = Vector3.ZERO
 		return
 
@@ -87,10 +88,10 @@ func _physics_process(delta: float) -> void:
 	elif fly_mode:
 		velocity.y = 0.0
 
-	velocity.x = direction.x * WALK_SPEED
-	velocity.z = direction.z * WALK_SPEED
+	velocity.x = direction.x * WALK_SPEED * speed_multiplier
+	velocity.z = direction.z * WALK_SPEED * speed_multiplier
 	if fly_mode:
-		velocity.y = (float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))) * WALK_SPEED
+		velocity.y = (float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_CTRL))) * WALK_SPEED * speed_multiplier
 	move_and_slide()
 
 	if Input.is_action_just_pressed("interact") and interact_cooldown <= 0.0:
@@ -225,3 +226,6 @@ func teleport_to(pos: Vector3) -> void:
 
 func set_god_mode(value: bool) -> void:
 	god_mode = value
+
+func set_speed_multiplier(value: float) -> void:
+	speed_multiplier = clampf(value, 0.5, 3.0)
