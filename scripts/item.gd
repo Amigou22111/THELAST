@@ -15,6 +15,9 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = true
 
+	var visual := Node3D.new()
+	visual.name = "Visual"
+	add_child(visual)
 	var mesh := MeshInstance3D.new()
 	var shape_mesh := BoxMesh.new()
 	shape_mesh.size = Vector3(0.42, 0.16, 0.22)
@@ -28,7 +31,13 @@ func _ready() -> void:
 		mat.albedo_color = Color(0.42, 0.25, 0.14)
 	mat.metallic = 0.55
 	mesh.material_override = mat
-	add_child(mesh)
+	visual.add_child(mesh)
+	var spin := create_tween().set_loops()
+	spin.tween_property(visual, "rotation:y", TAU, 4.0).from(0.0)
+	var bob := create_tween().set_loops()
+	bob.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bob.tween_property(visual, "position:y", 0.18, 1.0).from(0.0)
+	bob.tween_property(visual, "position:y", 0.0, 1.0)
 
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
