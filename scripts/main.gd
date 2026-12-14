@@ -94,7 +94,7 @@ func _spawn_host() -> void:
 	host.set_script(HOST_SCRIPT)
 	host.position = Vector3(0, 0.1, -7)
 	add_child(host)
-	host.set_meta("target", player)
+	host.target = player
 
 func _spawn_items() -> void:
 	_make_item("Front Door Key", Vector3(-8, 0.35, 7), "key")
