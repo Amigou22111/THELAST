@@ -149,6 +149,7 @@ func _interact() -> void:
 	var to := from + -camera.global_transform.basis.z * 2.8
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [self]
+	query.collide_with_areas = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit and hit.collider.has_method("collect"):
 		hit.collider.collect(self)
