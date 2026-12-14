@@ -38,6 +38,7 @@ func _ready() -> void:
 	esp_label.text = "THE HOST"
 	esp_label.position.y = 2.25
 	esp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	esp_label.no_depth_test = true
 	esp_label.font_size = 36
 	esp_label.modulate = Color(1.0, 0.28, 0.22)
 	esp_label.visible = false
