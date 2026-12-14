@@ -9,7 +9,9 @@ func _ready() -> void:
 	item_name = str(get_meta("item_name", "Unknown item"))
 	item_kind = str(get_meta("item_kind", "tool"))
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 0
+	monitoring = true
+	monitorable = true
 
 	var mesh := MeshInstance3D.new()
 	var shape_mesh := BoxMesh.new()
@@ -28,7 +30,7 @@ func _ready() -> void:
 
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.1, 1.0, 1.1)
+	box.size = Vector3(0.8, 0.8, 0.8)
 	collision.shape = box
 	add_child(collision)
 
@@ -45,7 +47,9 @@ func set_esp_enabled(value: bool) -> void:
 	esp_label.visible = value
 
 func collect(_collector: Node) -> void:
+	if not is_inside_tree():
+		return
 	var game := get_tree().current_scene
 	if game and game.has_method("on_item_collected"):
-		game.on_item_collected(item_kind, item_name)
+		game.call("on_item_collected", item_kind, item_name)
 	queue_free()
