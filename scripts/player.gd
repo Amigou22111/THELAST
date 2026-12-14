@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 const WALK_SPEED := 3.8
 const NOCLIP_SPEED := 7.0
-const LOOK_SENSITIVITY := 0.0025
+var look_sensitivity := 0.0025
 var gravity := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -66,7 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _rotate_view(delta: Vector2) -> void:
-	rotate_y(-delta.x * LOOK_SENSITIVITY)
+	rotate_y(-delta.x * look_sensitivity)
 	camera_pivot.rotate_x(-delta.y * look_sensitivity)
 	camera_pivot.rotation.x = clampf(camera_pivot.rotation.x, deg_to_rad(-82.0), deg_to_rad(82.0))
 
