@@ -141,7 +141,7 @@ func _set_noclip(value: bool) -> void:
 	player.call("set_noclip", value)
 
 func _set_fly(value: bool) -> void:
-	player.set("fly_mode", value)
+	player.call("set_fly_mode", value)
 
 func _set_god(value: bool) -> void:
 	player.call("set_god_mode", value)
