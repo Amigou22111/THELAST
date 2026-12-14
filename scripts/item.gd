@@ -3,6 +3,8 @@ extends Area3D
 var item_name := "Unknown item"
 var item_kind := "tool"
 var esp_label: Label3D
+var esp_all := false
+var esp_keys := false
 
 func _ready() -> void:
 	add_to_group("collectible_items")
@@ -46,7 +48,15 @@ func _ready() -> void:
 	add_child(esp_label)
 
 func set_esp_enabled(value: bool) -> void:
-	esp_label.visible = value
+	esp_all = value
+	_update_esp()
+
+func set_key_esp_enabled(value: bool) -> void:
+	esp_keys = value
+	_update_esp()
+
+func _update_esp() -> void:
+	esp_label.visible = esp_all or (esp_keys and item_kind == "key")
 
 func collect(_collector: Node) -> void:
 	if not is_inside_tree():
