@@ -125,7 +125,7 @@ func _set_god(value: bool) -> void:
 	player.call("set_god_mode", value)
 
 func _teleport_exit() -> void:
-	player.call("teleport_to", Vector3(0, 0.05, 9.0))
+	player.call("teleport_to", Vector3(0, 0.05, 10.9))
 
 func _teleport_host() -> void:
 	if is_instance_valid(host):
